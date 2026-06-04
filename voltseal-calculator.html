@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>VoltSeal Energy Savings Calculator</title>
+<meta name="description" content="Calculate annual diesel savings, ROI payback, and 10-year net savings with VoltSeal vs DG sets." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --bg-2: #eaf0f8;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #1e40af;
+    --primary-2: #3b82f6;
+    --success: #16a34a;
+    --success-2: #22c55e;
+    --radius: 14px;
+    --shadow-card: 0 4px 20px -8px rgba(30, 64, 175, 0.18);
+    --shadow-elevated: 0 14px 40px -14px rgba(30, 64, 175, 0.35);
+    --gradient-hero: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    --gradient-success: linear-gradient(135deg, #15803d, #22c55e);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    color: var(--text);
+    background: linear-gradient(180deg, var(--bg), var(--bg-2));
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { padding: 40px 16px 60px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 36px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid rgba(30, 64, 175, 0.2);
+    background: rgba(59, 130, 246, 0.08);
+    color: var(--primary);
+    padding: 6px 14px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  h1 {
+    font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+    font-weight: 800; letter-spacing: -0.02em;
+    font-size: clamp(28px, 4vw, 46px);
+    margin: 14px 0 10px;
+  }
+  header p { color: var(--muted); max-width: 640px; margin: 0 auto; font-size: 16px; }
+
+  .grid {
+    display: grid; gap: 28px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 960px) {
+    .grid { grid-template-columns: minmax(0, 420px) 1fr; }
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 26px;
+    box-shadow: var(--shadow-card);
+  }
+  .panel h2 {
+    margin: 0 0 20px; font-size: 17px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel h2 svg { color: var(--primary); }
+
+  .field { display: block; margin-bottom: 16px; }
+  .field label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px;
+  }
+  .field label svg { color: var(--primary); }
+  .input-wrap { position: relative; }
+  .input-wrap input {
+    width: 100%; padding: 12px 70px 12px 14px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: #fff; color: var(--text);
+    font-size: 15px; font-weight: 600;
+    font-family: inherit;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .input-wrap input:focus {
+    outline: none; border-color: var(--primary-2);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+  }
+  .input-wrap .unit {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    font-size: 12px; color: var(--muted); font-weight: 500;
+    pointer-events: none;
+  }
+  .constants {
+    margin-top: 18px; padding: 14px;
+    background: #f1f5f9; border-radius: 10px;
+    font-size: 12px; color: var(--muted);
+  }
+  .constants .row { display: flex; justify-content: space-between; padding: 2px 0; }
+  .constants strong { color: var(--text); font-weight: 600; }
+
+  .results { display: grid; gap: 14px; grid-template-columns: 1fr; align-content: start; }
+  @media (min-width: 560px) { .results { grid-template-columns: 1fr 1fr; } }
+
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--shadow-card);
+  }
+  .stat .lbl {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+    opacity: 0.8;
+  }
+  .stat .val {
+    margin-top: 10px;
+    font-size: clamp(20px, 2.4vw, 28px);
+    font-weight: 800; letter-spacing: -0.01em;
+    font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  }
+  .stat.primary { color: #fff; background: var(--gradient-hero); border-color: transparent; box-shadow: var(--shadow-elevated); }
+  .stat.success { color: #fff; background: var(--gradient-success); border-color: transparent; box-shadow: var(--shadow-elevated); }
+  .stat.span2 { grid-column: 1 / -1; }
+  @media (max-width: 559px) { .stat.span2 { grid-column: auto; } }
+
+  footer { margin-top: 36px; text-align: center; font-size: 12px; color: var(--muted); }
+  /* hide number input spinners */
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+</style>
+</head>
+<body>
+<main>
+  <div class="wrap">
+    <header>
+      <span class="pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Industrial Energy Savings
+      </span>
+      <h1>VoltSeal Energy Savings Calculator</h1>
+      <p>Replace diesel generators with VoltSeal. Estimate annual savings, ROI payback period, and 10-year net returns.</p>
+    </header>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+          System Inputs
+        </h2>
+
+        <div class="field">
+          <label><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> DG Capacity</label>
+          <div class="input-wrap"><input id="dgCapacity" type="number" min="0" step="1" value="250" /><span class="unit">kW</span></div>
+        </div>
+
+        <div class="field">
+          <label><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Daily Power Cut Duration</label>
+          <div class="input-wrap"><input id="hoursPerDay" type="number" min="0" step="0.5" value="6" /><span class="unit">hrs/day</span></div>
+        </div>
+
+        <div class="field">
+          <label><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Operating Days Per Year</label>
+          <div class="input-wrap"><input id="operatingDays" type="number" min="0" step="1" value="300" /><span class="unit">days</span></div>
+        </div>
+
+        <div class="field">
+          <label><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h12V5l-4-3H3z"/><path d="M15 9h3a2 2 0 0 1 2 2v7a2 2 0 0 0 2 2 2 2 0 0 0 2-2V8l-3-3"/></svg> Diesel Cost Per Litre</label>
+          <div class="input-wrap"><input id="dieselCost" type="number" min="0" step="0.5" value="95" /><span class="unit">₹/L</span></div>
+        </div>
+
+        <div class="field">
+          <label><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12"/><path d="M6 8h12"/><path d="M6 13l8.5 8"/><path d="M6 13h3a6 6 0 0 0 0-12"/></svg> System Cost</label>
+          <div class="input-wrap"><input id="systemCost" type="number" min="0" step="10000" value="2500000" /><span class="unit">₹</span></div>
+        </div>
+
+        <div class="constants">
+          <div class="row"><span>DG Efficiency</span><strong>3.75 kWh / litre</strong></div>
+          <div class="row"><span>VoltSeal Operating Cost</span><strong>₹11.50 / kWh</strong></div>
+        </div>
+      </section>
+
+      <section class="results">
+        <div class="stat"><div class="lbl">Annual Energy Generated</div><div class="val" id="r_energy">—</div></div>
+        <div class="stat"><div class="lbl">Diesel Cost Per kWh</div><div class="val" id="r_dieselKwh">—</div></div>
+        <div class="stat"><div class="lbl">Annual DG Operating Cost</div><div class="val" id="r_dgCost">—</div></div>
+        <div class="stat"><div class="lbl">Annual VoltSeal Operating Cost</div><div class="val" id="r_vsCost">—</div></div>
+        <div class="stat success span2"><div class="lbl">Annual Savings</div><div class="val" id="r_savings">—</div></div>
+        <div class="stat primary"><div class="lbl">ROI Payback Period</div><div class="val" id="r_payback">—</div></div>
+        <div class="stat primary"><div class="lbl">10-Year Net Savings</div><div class="val" id="r_tenYear">—</div></div>
+      </section>
+    </div>
+
+    <footer>Calculations are indicative. Actual savings depend on load profile, fuel pricing, and site conditions.</footer>
+  </div>
+</main>
+
+<script>
+  const DG_EFFICIENCY = 3.75;
+  const VOLTSEAL_COST_PER_KWH = 11.5;
+
+  const inr0 = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+  const inr2 = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2, minimumFractionDigits: 2 });
+  const num0 = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
+  const num2 = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+
+  const ids = ["dgCapacity","hoursPerDay","operatingDays","dieselCost","systemCost"];
+  const el = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+
+  function recalc() {
+    const dgCapacity   = parseFloat(el.dgCapacity.value)   || 0;
+    const hoursPerDay  = parseFloat(el.hoursPerDay.value)  || 0;
+    const operatingDays= parseFloat(el.operatingDays.value)|| 0;
+    const dieselCost   = parseFloat(el.dieselCost.value)   || 0;
+    const systemCost   = parseFloat(el.systemCost.value)   || 0;
+
+    const dieselPerKwh    = dieselCost / DG_EFFICIENCY;
+    const annualEnergy    = dgCapacity * hoursPerDay * operatingDays;
+    const annualDgCost    = annualEnergy * dieselPerKwh;
+    const annualVsCost    = annualEnergy * VOLTSEAL_COST_PER_KWH;
+    const annualSavings   = annualDgCost - annualVsCost;
+    const payback         = annualSavings > 0 ? systemCost / annualSavings : Infinity;
+    const tenYearNet      = annualSavings * 10 - systemCost;
+
+    document.getElementById("r_energy").textContent    = num0.format(annualEnergy) + " kWh";
+    document.getElementById("r_dieselKwh").textContent = inr2.format(dieselPerKwh);
+    document.getElementById("r_dgCost").textContent    = inr0.format(annualDgCost);
+    document.getElementById("r_vsCost").textContent    = inr0.format(annualVsCost);
+    document.getElementById("r_savings").textContent   = inr0.format(annualSavings);
+    document.getElementById("r_payback").textContent   = isFinite(payback) ? num2.format(payback) + " yrs" : "—";
+    document.getElementById("r_tenYear").textContent   = inr0.format(tenYearNet);
+  }
+
+  ids.forEach(id => el[id].addEventListener("input", recalc));
+  recalc();
+</script>
+</body>
+</html>
